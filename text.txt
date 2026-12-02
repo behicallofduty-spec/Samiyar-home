@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مدیریت ساختمان سامیار</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        /* Container */
+        .container {
+            padding: 16px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .summary-box {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .summary-box.full {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+        }
+
+        .summary-title {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 6px;
+        }
+
+        .summary-box.full .summary-title {
+            color: #94a3b8;
+        }
+
+        .summary-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        /* Forms & Buttons */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            width: auto;
+            border-radius: 8px;
+        }
+
+        /* Lists */
+        .unit-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .unit-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .badge-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-unpaid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .delete-btn {
+            color: var(--danger);
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        /* Bottom Navigation */
+        nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-light);
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>
+        <span>🏢 ساختمان سامیار</span>
+        <span style="font-size: 0.8rem; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px;">پنل مدیریت</span>
+    </h1>
+    <p>سامانه هوشمند مدیریت شارژ و هزینه‌ها</p>
+</header>
+
+<div class="container">
+
+    <!-- تب ۱: داشبورد -->
+    <div id="dashboard" class="tab-content active">
+        <div class="summary-grid">
+            <div class="summary-box full">
+                <div class="summary-title">موجودی فعلی صندوق ساختمان</div>
+                <div class="summary-value" id="balance-amount">0 تومان</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-title">کل شارژ دریافتی</div>
+                <div class="summary-value" style="color: var(--success);" id="total-income">0</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-title">کل هزینه‌ها</div>
+                <div class="summary-value" style="color: var(--danger);" id="total-expense">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📊 وضعیت پرداختی واحدها</h3>
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                <span>تعداد کل واحدها: <strong id="total-units">0</strong></span>
+                <span style="color: var(--success);">پرداخت شده: <strong id="paid-units">0</strong></span>
+                <span style="color: var(--danger);">بدهکار: <strong id="unpaid-units">0</strong></span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📢 آخرین اطلاعیه ساختمان</h3>
+            <p id="latest-notice" style="font-size: 0.9rem; color: var(--text-light); line-height: 1.6;">
+                اطلاعیه‌ای ثبت نشده است.
+            </p>
+        </div>
+    </div>
+
+    <!-- تب ۲: واحدها و شارژ -->
+    <div id="units" class="tab-content">
+        <div class="card">
+            <h3>➕ افزودن واحد جدید</h3>
+            <div class="form-group">
+                <input type="text" id="unit-name" placeholder="نام ساکن / شماره واحد (مثلا: واحد ۱ - رضایی)">
+            </div>
+            <div class="form-group">
+                <input type="number" id="unit-charge" placeholder="مبلغ شارژ ماهانه (تومان)">
+            </div>
+            <button class="btn" onclick="addUnit()">ثبت واحد</button>
+        </div>
+
+        <div class="card">
+            <h3>📋 لیست واحدها (برای تغییر وضعیت کلیک کنید)</h3>
+            <div id="units-list"></div>
+        </div>
+    </div>
+
+    <!-- تب ۳: هزینه‌ها -->
+    <div id="expenses" class="tab-content">
+        <div class="card">
+            <h3>💸 ثبت هزینه جدید</h3>
+            <div class="form-group">
+                <input type="text" id="expense-title" placeholder="بابت (مثلا: نظافت راه پله، سرویس آسانسور)">
+            </div>
+            <div class="form-group">
+                <input type="number" id="expense-amount" placeholder="مبلغ هزینه (تومان)">
+            </div>
+            <button class="btn" onclick="addExpense()">ثبت هزینه</button>
+        </div>
+
+        <div class="card">
+            <h3>🧾 تاریخچه هزینه‌های ساختمان</h3>
+            <div id="expenses-list"></div>
+        </div>
+    </div>
+
+    <!-- تب ۴: اعلانات -->
+    <div id="notices" class="tab-content">
+        <div class="card">
+            <h3>📝 انتشار اطلاعیه جدید</h3>
+            <div class="form-group">
+                <textarea id="notice-text" rows="3" placeholder="متن اطلاعیه برای ساکنین ساختمان سامیار..."></textarea>
+            </div>
+            <button class="btn" onclick="addNotice()">انتشار اطلاعیه</button>
+        </div>
+
+        <div class="card">
+            <h3>📌 اعلانات ثبت شده</h3>
+            <div id="notices-list"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- منوی پایین گوشی -->
+<nav>
+    <button class="nav-item active" onclick="switchTab('dashboard', this)">
+        <span class="nav-icon">🏠</span>
+        <span>داشبورد</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('units', this)">
+        <span class="nav-icon">🏢</span>
+        <span>واحدها</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('expenses', this)">
+        <span class="nav-icon">💳</span>
+        <span>هزینه‌ها</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('notices', this)">
+        <span class="nav-icon">📢</span>
+        <span>اعلانات</span>
+    </button>
+</nav>
+
+<script>
+    // بارگذاری داده‌ها از حافظه گوشی
+    let units = JSON.parse(localStorage.getItem('samyar_units')) || [
+        { id: 1, name: 'واحد ۱ - آقای محمدی', charge: 350000, paid: true },
+        { id: 2, name: 'واحد ۲ - خانم کریمی', charge: 350000, paid: false }
+    ];
+    let expenses = JSON.parse(localStorage.getItem('samyar_expenses')) || [
+        { id: 1, title: 'نظافت هفتگی مشاعات', amount: 200000, date: '۱۴۰۳/۰۹/۱۰' }
+    ];
+    let notices = JSON.parse(localStorage.getItem('samyar_notices')) || [
+        { id: 1, text: 'ساکنین محترم ساختمان سامیار، لطفا شارژ ماهانه را تا پنجم هر ماه تسویه فرمایید.', date: '۱۴۰۳/۰۹/۰۱' }
+    ];
+
+    function saveData() {
+        localStorage.setItem('samyar_units', JSON.stringify(units));
+        localStorage.setItem('samyar_expenses', JSON.stringify(expenses));
+        localStorage.setItem('samyar_notices', JSON.stringify(notices));
+        renderAll();
+    }
+
+    function formatMoney(num) {
+        return Number(num).toLocaleString('fa-IR') + ' تومان';
+    }
+
+    function switchTab(tabId, element) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        element.classList.add('active');
+    }
+
+    // مدیریت واحدها
+    function addUnit() {
+        const name = document.getElementById('unit-name').value.trim();
+        const charge = Number(document.getElementById('unit-charge').value);
+        if (!name || !charge) return alert('لطفا نام واحد و مبلغ شارژ را وارد کنید.');
+
+        units.push({ id: Date.now(), name, charge, paid: false });
+        document.getElementById('unit-name').value = '';
+        document.getElementById('unit-charge').value = '';
+        saveData();
+    }
+
+    function togglePayment(id) {
+        const unit = units.find(u => u.id === id);
+        if (unit) {
+            unit.paid = !unit.paid;
+            saveData();
+        }
+    }
+
+    function deleteUnit(id) {
+        if (confirm('آیا از حذف این واحد مطمئن هستید؟')) {
+            units = units.filter(u => u.id !== id);
+            saveData();
+        }
+    }
+
+    // مدیریت هزینه‌ها
+    function addExpense() {
+        const title = document.getElementById('expense-title').value.trim();
+        const amount = Number(document.getElementById('expense-amount').value);
+        if (!title || !amount) return alert('لطفا عنوان و مبلغ هزینه را وارد کنید.');
+
+        const today = new Date().toLocaleDateString('fa-IR');
+        expenses.unshift({ id: Date.now(), title, amount, date: today });
+        document.getElementById('expense-title').value = '';
+        document.getElementById('expense-amount').value = '';
+        saveData();
+    }
+
+    function deleteExpense(id) {
+        if (confirm('این هزینه حذف شود؟')) {
+            expenses = expenses.filter(e => e.id !== id);
+            saveData();
+        }
+    }
+
+    // مدیریت اعلانات
+    function addNotice() {
+        const text = document.getElementById('notice-text').value.trim();
+        if (!text) return alert('متن اطلاعیه را بنویسید.');
+
+        const today = new Date().toLocaleDateString('fa-IR');
+        notices.unshift({ id: Date.now(), text, date: today });
+        document.getElementById('notice-text').value = '';
+        saveData();
+    }
+
+    function deleteNotice(id) {
+        notices = notices.filter(n => n.id !== id);
+        saveData();
+    }
+
+    // رندر کردن کل صفحه
+    function renderAll() {
+        // محاسبات داشبورد
+        const totalIncome = units.filter(u => u.paid).reduce((sum, u) => sum + u.charge, 0);
+        const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
+        const balance = totalIncome - totalExpense;
+
+        document.getElementById('balance-amount').innerText = formatMoney(balance);
+        document.getElementById('total-income').innerText = formatMoney(totalIncome);
+        document.getElementById('total-expense').innerText = formatMoney(totalExpense);
+
+        document.getElementById('total-units').innerText = units.length;
+        document.getElementById('paid-units').innerText = units.filter(u => u.paid).length;
+        document.getElementById('unpaid-units').innerText = units.filter(u => !u.paid).length;
+
+        document.getElementById('latest-notice').innerText = notices.length > 0 ? notices[0].text : 'اطلاعیه‌ای ثبت نشده است.';
+
+        // رندر لیست واحدها
+        const unitsList = document.getElementById('units-list');
+        unitsList.innerHTML = units.map(u => `
+            <div class="unit-item">
+                <div>
+                    <div style="font-weight: 600; font-size: 0.95rem;">${u.name}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-light);">${formatMoney(u.charge)}</div>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <span class="badge ${u.paid ? 'badge-paid' : 'badge-unpaid'}" onclick="togglePayment(${u.id})">
+                        ${u.paid ? '✔ پرداخت شده' : '✖ بدهکار'}
+                    </span>
+                    <button class="delete-btn" onclick="deleteUnit(${u.id})">🗑</button>
+                </div>
+            </div>
+        `).join('') || '<p style="color:gray; font-size:0.85rem;">واحدی ثبت نشده است.</p>';
+
+        // رندر لیست هزینه‌ها
+        const expensesList = document.getElementById('expenses-list');
+        expensesList.innerHTML = expenses.map(e => `
+            <div class="expense-item">
+                <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;">${e.title}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-light);">${e.date}</div>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <span style="color: var(--danger); font-weight: 600; font-size: 0.9rem;">${formatMoney(e.amount)}</span>
+                    <button class="delete-btn" onclick="deleteExpense(${e.id})">🗑</button>
+                </div>
+            </div>
+        `).join('') || '<p style="color:gray; font-size:0.85rem;">هزینه‌ای ثبت نشده است.</p>';
+
+        // رندر لیست اعلانات
+        const noticesList = document.getElementById('notices-list');
+        noticesList.innerHTML = notices.map(n => `
+            <div class="expense-item" style="align-items: flex-start;">
+                <div>
+                    <p style="font-size: 0.9rem; line-height: 1.5;">${n.text}</p>
+                    <span style="font-size: 0.75rem; color: var(--text-light);">${n.date}</span>
+                </div>
+                <button class="delete-btn" onclick="deleteNotice(${n.id})">🗑</button>
+            </div>
+        `).join('') || '<p style="color:gray; font-size:0.85rem;">اطلاعیه‌ای موجود نیست.</p>';
+    }
+
+    // اجرای اولیه
+    renderAll();
+</script>
+
+</body>
+</html>
